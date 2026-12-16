@@ -5100,20 +5100,26 @@ $('#nb-close').addEventListener('click', () => toggleNotebook());
 
 // ---- graphics quality: Low suits phones and older laptops, High suits a gaming PC ----
 const GFX_NAME = { low: 'Low', medium: 'Medium', high: 'High' };
-function gfxSave(level) { try { localStorage.setItem(GFX_KEY, level); } catch (e) {} }
+function gfxSave(level) { try { localStorage.setItem(GFX_KEY, level); return localStorage.getItem(GFX_KEY) === level; } catch (e) { return false; } }
 function gfxTitleUI() {
   for (const b of document.querySelectorAll('[data-gfx]')) b.setAttribute('aria-pressed', String(b.dataset.gfx === GFX.level));
   $('#gfx-note').textContent = (GFX.auto ? 'Picked for this device. ' : '') + (GFX.level === 'low' ? 'Low keeps phones smooth.' : GFX.level === 'medium' ? 'Medium balances detail and speed.' : 'High has the most detail, for a strong computer.');
 }
 for (const b of document.querySelectorAll('[data-gfx]')) b.addEventListener('click', () => {
   if (b.dataset.gfx === GFX.level) return;
-  gfxSave(b.dataset.gfx); location.reload();   // the title screen holds nothing unsaved, so a fresh load is the cleanest switch
+  // the title screen holds nothing unsaved, so a fresh load is the cleanest switch; where the choice can't be saved, switch what can change now
+  if (gfxSave(b.dataset.gfx)) { try { location.reload(); return; } catch (e) {} }
+  gfxApplyNow(b.dataset.gfx); gfxTitleUI();
 });
 gfxTitleUI();
 $('#btn-gfx').textContent = 'Graphics: ' + GFX_NAME[GFX.level];
 $('#btn-gfx').addEventListener('click', () => {
   const order = ['low', 'medium', 'high'], next = order[(order.indexOf(GFX.level) + 1) % 3];
-  gfxSave(next); Object.assign(GFX, GFX_LEVELS[next], { level: next, auto: false });
+  gfxSave(next); gfxApplyNow(next);
+  toast(`<span>Graphics set to ${GFX_NAME[next]}. Trees, grass and the giant's fine detail change the next time the game loads.</span>`);
+});
+function gfxApplyNow(next) {
+  Object.assign(GFX, GFX_LEVELS[next], { level: next, auto: false });
   // what can change straight away: sharpness, shadows and the screen effects
   DPR = Math.min(window.devicePixelRatio || 1, GFX.pr); renderScale = DPR; resize();
   renderer.shadowMap.enabled = GFX.shadows; if (GFX.shadows) sun.shadow.mapSize.set(GFX.shadowSize, GFX.shadowSize);
@@ -5121,8 +5127,7 @@ $('#btn-gfx').addEventListener('click', () => {
   scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; });
   postMat.defines = GFX.post === 'lite' ? { LITE: 1 } : {}; postMat.needsUpdate = true;
   $('#btn-gfx').textContent = 'Graphics: ' + GFX_NAME[next];
-  toast(`<span>Graphics set to ${GFX_NAME[next]}. Trees, grass and the giant's fine detail change the next time the game loads.</span>`);
-});
+}
 $('#btn-music').addEventListener('click', () => {
   musicOn = !musicOn; initAudio(); initMusic();
   $('#btn-music').setAttribute('aria-pressed', String(musicOn));
