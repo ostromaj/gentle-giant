@@ -99,6 +99,23 @@ kbd { font-family: var(--font-body); font-size: 11px; font-weight: 800; border: 
 .gfx-row button { background: rgba(241,234,217,.08); border: 2px solid rgba(241,234,217,.22); border-radius: 999px; padding: 6px 14px; color: var(--bone); font: inherit; cursor: pointer; }
 .gfx-row button[aria-pressed="true"] { border-color: var(--wheat); background: rgba(241,234,217,.18); }
 .gfx-row small { flex-basis: 100%; text-align: center; opacity: .7; font-size: 12px; }
+.gfx-row .gfx-more { border-style: dashed; }
+#gfx-panel { position: fixed; inset: 0; z-index: 30; background: rgba(24, 20, 36, .55); display: flex; padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px)); overflow-y: auto; }
+.gfx-card { margin: auto; background: var(--dusk-solid); border: 2px solid rgba(241,234,217,.16); border-radius: 18px; padding: 18px 20px; width: min(560px, 100%); box-shadow: 0 18px 50px rgba(0,0,0,.4); }
+.gfx-card h2 { font-family: var(--font-display); font-weight: 400; margin: 0 0 4px; font-size: 24px; }
+.gfx-sub { margin: 0 0 12px; opacity: .8; font-size: 14px; }
+.gfx-opt { display: grid; grid-template-columns: 150px 1fr; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px solid rgba(241,234,217,.1); }
+.gfx-opt > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.gfx-opt .lbl { font-weight: 800; font-size: 14px; }
+.gfx-opt .lbl small { display: block; font-weight: 600; opacity: .65; font-size: 11px; }
+.gfx-opt button { background: rgba(241,234,217,.08); border: 2px solid rgba(241,234,217,.22); border-radius: 999px; padding: 5px 12px; color: var(--bone); font: inherit; font-size: 13px; }
+.gfx-opt button[aria-pressed="true"] { border-color: var(--wheat); background: rgba(241,234,217,.18); }
+.gfx-fps { font-size: 13px; opacity: .8; margin: 10px 0 0; min-height: 1.2em; }
+.gfx-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 12px; }
+.gfx-actions button { border: 0; border-radius: 999px; padding: 8px 18px; font-weight: 800; font-size: 14px; background: rgba(241,234,217,.14); color: var(--bone); }
+.gfx-actions #gfx-close { background: var(--wheat); color: var(--ink); }
+#fps-meter { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); background: var(--dusk); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; pointer-events: none; }
+@media (max-width: 520px) { .gfx-opt { grid-template-columns: 1fr; } }
 .gallery-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--wheat); }
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .end-slot { border: 1.5px dashed rgba(241,234,217,.25); border-radius: 12px; padding: 8px 10px; display: grid; gap: 2px; color: var(--bone); opacity: .7; }
@@ -280,7 +297,7 @@ body.cine .hud, body.cine #touch, body.cine #reticle, body.cine #bubbles { displ
 
 <section id="start" aria-labelledby="title">
   <div class="start-inner">
-    <div class="build">Playable build 0.15 · visual upgrade</div>
+    <div class="build">Playable build 0.16 · visual upgrade, faster on weak computers</div>
     <h1 id="title">Gentle Giant</h1>
     <p class="tag">They sing for you every night. Learn what they're singing.</p>
     <button class="continue" type="button" id="continue" hidden><b>Continue</b><span id="continue-sub"></span></button>
@@ -304,13 +321,23 @@ body.cine .hud, body.cine #touch, body.cine #reticle, body.cine #bubbles { displ
     </div>
     <div class="how" id="how-touch" hidden>Drag the left side of the screen to walk and the right side to look.<br>Kneel to listen. Best with headphones. Every footstep shakes their world.</div>
     <div class="gfx-row" role="group" aria-label="Graphics quality"><span>Graphics</span>
-      <button type="button" data-gfx="low">Low</button><button type="button" data-gfx="medium">Medium</button><button type="button" data-gfx="high">High</button>
+      <button type="button" data-gfx="lowest">Lowest</button><button type="button" data-gfx="low">Low</button><button type="button" data-gfx="medium">Medium</button><button type="button" data-gfx="high">High</button><button type="button" class="gfx-more" data-gfx-open>More options</button>
       <small id="gfx-note"></small></div>
     <div class="gallery-wrap"><div class="gallery-head"><span>Endings</span><span id="gallery-count"></span></div><div class="gallery" id="gallery"></div></div>
     <div class="how" id="how-keys">Walk with <kbd>WASD</kbd>, look by dragging, kneel with <kbd>E</kbd>, use things with <kbd>F</kbd>, speak with <kbd>T</kbd>, smite with <kbd>Q</kbd>, open your notebook with <kbd>N</kbd>.<br>Best with headphones. Every footstep shakes their world.</div>
   </div>
 </section>
 
+<section id="gfx-panel" hidden role="dialog" aria-modal="true" aria-labelledby="gfx-title">
+  <div class="gfx-card">
+    <h2 id="gfx-title">Graphics</h2>
+    <p class="gfx-sub">Pick a preset, then change any single option. On a Chromebook or an older laptop, start with Lowest.</p>
+    <div id="gfx-opts"></div>
+    <p class="gfx-fps" id="gfx-fps-line"></p>
+    <div class="gfx-actions"><button type="button" id="gfx-restart" hidden>Save and restart to apply</button><button type="button" id="gfx-close">Done</button></div>
+  </div>
+</section>
+<div class="hud" id="fps-meter" hidden></div>
 <section id="notebook" hidden aria-labelledby="nb-title">
   <div class="page">
     <div class="nb-head">
@@ -446,24 +473,61 @@ const inField = (f, x, z, pad = 0) => Math.abs(x - f.x) < f.w / 2 + pad && Math.
    RENDERER + SCENE
    ========================================================= */
 /* GFX-SHARED */
-// ---------- graphics quality: Low keeps older phones smooth, High adds the most detail ----------
-const GFX_KEY = 'gentle-giant-gfx';
+// ---------- graphics quality: Lowest suits a Chromebook, Low keeps older phones smooth, High adds the most detail ----------
+// Each preset is a set of options. The player can pick a preset, then change single options in the Graphics panel.
+const GFX_KEY = 'gentle-giant-gfx', GFX_OPTS_KEY = 'gentle-giant-gfx-opts';
 const GFX_LEVELS = {
-  low:    { pr: 0.85, prMin: 0.5, shadows: false, shadowSize: 0,    msaa: 0, post: 'lite', giantCell: 0.44, detail: false, leafy: false, flora: 0.45, envEvery: 8 },
-  medium: { pr: 1.25, prMin: 0.6, shadows: true,  shadowSize: 1536, msaa: 2, post: 'full', giantCell: 0.33, detail: true,  leafy: true,  flora: 0.75, envEvery: 3 },
-  high:   { pr: 1.5,  prMin: 0.6, shadows: true,  shadowSize: 2048, msaa: 4, post: 'full', giantCell: 0.27, detail: true,  leafy: true,  flora: 1.0,  envEvery: 2.5 },
+  lowest: { pr: 0.6,  prMin: 0.4, shadows: false, shadowSize: 0,    msaa: 0, post: 'off',  giantCell: 0.44, detail: false, leafy: false, flora: 0.15, envEvery: 8,   light: 'simple', models: 'basic',    fps: 30, terrainSeg: 180, skyOct: 2 },
+  low:    { pr: 0.85, prMin: 0.5, shadows: false, shadowSize: 0,    msaa: 0, post: 'lite', giantCell: 0.44, detail: false, leafy: false, flora: 0.45, envEvery: 8,   light: 'full',   models: 'simple',   fps: 60, terrainSeg: 240, skyOct: 5 },
+  medium: { pr: 1.25, prMin: 0.6, shadows: true,  shadowSize: 1536, msaa: 2, post: 'full', giantCell: 0.33, detail: true,  leafy: true,  flora: 0.75, envEvery: 3,   light: 'full',   models: 'detailed', fps: 60, terrainSeg: 240, skyOct: 5 },
+  high:   { pr: 1.5,  prMin: 0.6, shadows: true,  shadowSize: 2048, msaa: 4, post: 'full', giantCell: 0.27, detail: true,  leafy: true,  flora: 1.0,  envEvery: 2.5, light: 'full',   models: 'finest',   fps: 60, terrainSeg: 240, skyOct: 5 },
 };
+// what each choice in the Graphics panel sets; "reload" options rebuild the world, so they apply on the next load
+const GFX_MODELS = {
+  basic:    { giantCell: 0.44, detail: false, leafy: false, terrainSeg: 180 },
+  simple:   { giantCell: 0.44, detail: false, leafy: false, terrainSeg: 240 },
+  detailed: { giantCell: 0.33, detail: true,  leafy: true,  terrainSeg: 240 },
+  finest:   { giantCell: 0.27, detail: true,  leafy: true,  terrainSeg: 240 },
+};
+const GFX_RELOAD = ['models', 'light'];
+function gfxCompose(level, opts) {
+  const g = Object.assign({}, GFX_LEVELS[level], opts || {});
+  Object.assign(g, GFX_MODELS[g.models] || {});
+  if (g.shadows && !g.shadowSize) g.shadowSize = 1024;
+  if (g.light === 'simple') { g.detail = false; g.skyOct = Math.min(g.skyOct, 3); }   // simple lighting has no surface shader to add detail to
+  if (opts && opts.pr && !opts.prMin) g.prMin = Math.min(g.prMin, opts.pr * 0.7);
+  return g;
+}
+function gfxDetect() {
+  const ua = navigator.userAgent || '', phone = matchMedia('(pointer: coarse)').matches && !/CrOS/.test(ua);
+  const mem = navigator.deviceMemory || 8, cores = navigator.hardwareConcurrency || 8;
+  if (/CrOS/.test(ua)) return (mem <= 4 || cores <= 4) ? 'lowest' : 'low';   // Chromebooks: most have a small graphics chip
+  if (phone) return (mem <= 4 || cores <= 4) ? 'low' : 'medium';
+  if (mem <= 4 && cores <= 4) return 'low';
+  return cores <= 4 ? 'medium' : 'high';
+}
 const GFX = (() => {
-  let level = null, auto = false;
-  try { level = localStorage.getItem(GFX_KEY); } catch (e) {}
-  if (!GFX_LEVELS[level]) {
-    auto = true;
-    const phone = matchMedia('(pointer: coarse)').matches, mem = navigator.deviceMemory || 8, cores = navigator.hardwareConcurrency || 8;
-    level = phone ? ((mem <= 4 || cores <= 4) ? 'low' : 'medium') : (cores <= 4 ? 'medium' : 'high');
-  }
-  return Object.assign({ level, auto, tex: true }, GFX_LEVELS[level]);
+  let level = null, auto = false, opts = {};
+  try { level = localStorage.getItem(GFX_KEY); opts = JSON.parse(localStorage.getItem(GFX_OPTS_KEY) || '{}') || {}; } catch (e) { opts = {}; }
+  if (!GFX_LEVELS[level]) { auto = true; level = gfxDetect(); opts = {}; }
+  return Object.assign({ level, auto, tex: true, opts }, gfxCompose(level, opts));
 })();
 /* GFX-SHARED-END */
+// Simple lighting swaps the physically based materials for plain diffuse ones (shiny things get a cheap highlight).
+// On a small graphics chip this is the biggest saving per pixel. Full lighting keeps the original materials.
+const LITE_LIGHT = GFX.light === 'simple';
+function liteMaterial(o = {}) {
+  const shiny = (o.roughness !== undefined && o.roughness < 0.4) || (o.metalness || 0) > 0.5;
+  const m = shiny ? new THREE.MeshPhongMaterial() : new THREE.MeshLambertMaterial();
+  const keep = {}, rest = {};
+  for (const k in o) (k in m ? keep : rest)[k] = o[k];
+  m.setValues(keep);
+  Object.assign(m, rest);   // roughness and the like are kept as plain values so later code can still set them
+  if (shiny) { const r = o.roughness ?? 0.5; m.shininess = Math.max(6, 140 * (1 - r) * (1 - r)); m.specular = (o.metalness || 0) > 0.5 ? m.color.clone() : new THREE.Color(0x3a3a3a); }
+  return m;
+}
+function StdMat(o) { return LITE_LIGHT ? liteMaterial(o) : new THREE.MeshStandardMaterial(o); }
+function PhysMat(o) { return LITE_LIGHT ? liteMaterial(o) : new THREE.MeshPhysicalMaterial(o); }
 const canvas = $('#world');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: GFX.level === 'low' ? 'default' : 'high-performance' });
 const TEST = !!window.__ggTest;
@@ -479,7 +543,7 @@ const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xd9e6ea, 320, 980);
 const camera = new THREE.PerspectiveCamera(50, 1, 0.5, 2400);
 
-const HEMI_K = 0.45;
+const HEMI_K = LITE_LIGHT ? 1.35 : 0.45;   // with simple lighting there is no light from the sky picture, so the sky light carries it
 const hemi = new THREE.HemisphereLight(0xcfe2ff, 0x6a5a40, 0.7 * HEMI_K);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff1d6, 1.15);
@@ -503,7 +567,7 @@ varying vec3 vDir;
 float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
   return mix(mix(h21(i), h21(i+vec2(1.0,0.0)), f.x), mix(h21(i+vec2(0.0,1.0)), h21(i+vec2(1.0,1.0)), f.x), f.y); }
-float fbm(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * vnoise(p); p *= 2.03; a *= 0.5; } return s; }
+float fbm(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < OCT; i++) { s += a * vnoise(p); p *= 2.03; a *= 0.5; } return s * 0.96875 / (1.0 - a * 2.0); }
 void main(){
   vec3 d = normalize(vDir);
   float h = clamp(d.y * 1.4 + 0.08, 0.0, 1.0);
@@ -523,12 +587,14 @@ void main(){
     float st = step(0.9972, h21(sp)) * smoothstep(0.05, 0.35, d.y) * night * (1.0 - cl);
     c += vec3(st) * (0.7 + 0.5 * sin(time * 2.0 + h21(sp + 3.0) * 30.0));
   }
-  gl_FragColor = linearToOutputTexel(vec4(c, 1.0));
+  gl_FragColor = vec4(c, 1.0);
+  #include <tonemapping_fragment>
+  gl_FragColor = linearToOutputTexel(gl_FragColor);
 }`;
 const skyMat = new THREE.ShaderMaterial({
   uniforms: skyUniforms, side: THREE.BackSide, depthWrite: false, fog: false,
   vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-  fragmentShader: SKY_FS,
+  fragmentShader: SKY_FS, defines: { OCT: GFX.skyOct },
 });
 const sky = new THREE.Mesh(new THREE.SphereGeometry(1500, 48, 24), skyMat);
 sky.renderOrder = -1;
@@ -540,6 +606,7 @@ const envScene = new THREE.Scene();
 envScene.add(new THREE.Mesh(sky.geometry, skyMat));
 let envRT = null, envT = 0;
 function updateEnv() {
+  if (LITE_LIGHT) return;   // simple materials don't use it, and rebuilding it is a real cost on a small graphics chip
   try {
     const rt = pmrem.fromScene(envScene, 0.04, 1, 3000);
     if (envRT) envRT.dispose();
@@ -601,7 +668,7 @@ const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 const postQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat); postQuad.frustumCulled = false;
 postScene.add(postQuad);
 
-const mat = (color, opts = {}) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.88, metalness: 0 }, opts));
+const mat = (color, opts = {}) => new StdMat(Object.assign({ color, roughness: 0.88, metalness: 0 }, opts));
 
 // ---------- wind for grass, wheat and leaves ----------
 const windUniforms = { uTime: { value: 0 } };
@@ -654,7 +721,7 @@ function canvasTex(size, paint, srgb = true) {
   return t;
 }
 function buildTerrain() {
-  const SIZE = 720, SEG = 240;
+  const SIZE = 720, SEG = GFX.terrainSeg;
   const g = new THREE.PlaneGeometry(SIZE, SIZE, SEG, SEG);
   g.rotateX(-Math.PI / 2);
   const p = g.attributes.position;
@@ -686,7 +753,7 @@ function buildTerrain() {
   });
   detail.repeat.set(70, 70);
   const uv = g.attributes.uv; // plane UVs span 0..1, the repeat tiles the detail
-  const terrain = TERRAIN = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.97, map: detail, envMapIntensity: 0.42 }));
+  const terrain = TERRAIN = new THREE.Mesh(g, new StdMat({ vertexColors: true, roughness: 0.97, map: detail, envMapIntensity: 0.42 }));
   terrain.receiveShadow = true;
   scene.add(terrain);
 
@@ -703,7 +770,7 @@ function buildTerrain() {
     x.putImageData(img, 0, 0);
   }, false);
   normals.repeat.set(36, 36);
-  waterMat = new THREE.MeshStandardMaterial({ color: 0x2f7480, roughness: 0.16, metalness: 0.0, transparent: true, opacity: 0.9, normalMap: normals, normalScale: new THREE.Vector2(0.3, 0.3), envMapIntensity: 1.15 });
+  waterMat = new StdMat({ color: 0x2f7480, roughness: 0.16, metalness: 0.0, transparent: true, opacity: 0.9, normalMap: normals, normalScale: new THREE.Vector2(0.3, 0.3), envMapIntensity: 1.15 });
   const water = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE), waterMat);
   water.rotation.x = -Math.PI / 2; water.position.y = WATER_Y;
   water.receiveShadow = true;
@@ -732,7 +799,7 @@ function buildFields() {
     // wheat in rows
     const spots = [];
     for (let zz = -f.d / 2 + 1.5; zz < f.d / 2 - 1; zz += 2.0) for (let xx = -f.w / 2 + 1; xx < f.w / 2 - 1; xx += 1.35) spots.push([f.x + xx + rand(-0.35, 0.35), f.z + zz + rand(-0.4, 0.4)]);
-    const wm = windify(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.9, envMapIntensity: 0.5 }), { amp: 0.09, base: 0 });
+    const wm = windify(new StdMat({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.9, envMapIntensity: 0.5 }), { amp: 0.09, base: 0 });
     const im = new THREE.InstancedMesh(wheatGeo, wm, spots.length);
     im.receiveShadow = true;
     f.stalks = spots.map(([x, z], i) => {
@@ -815,6 +882,20 @@ const HUT_TEX = (() => {
   return { thatch, plaster, stone, planks };
 })();
 const TIMBER = 0x5a4130;
+// join small meshes that share a material into one, keeping each part where it was
+function mergeMeshes(list) {
+  const geos = list.map(m => { m.updateMatrix(); const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); g.applyMatrix4(m.matrix); return g; });
+  const out = new THREE.BufferGeometry();
+  for (const name of ['position', 'normal', 'uv']) {
+    if (!geos.every(g => g.attributes[name])) continue;
+    const arr = new Float32Array(geos.reduce((a, g) => a + g.attributes[name].array.length, 0)); let o = 0;
+    for (const g of geos) { arr.set(g.attributes[name].array, o); o += g.attributes[name].array.length; g.dispose(); }
+    out.setAttribute(name, new THREE.BufferAttribute(arr, name === 'uv' ? 2 : 3));
+  }
+  const m = new THREE.Mesh(out, list[0].material);
+  m.castShadow = list.some(x => x.castShadow); m.receiveShadow = list.some(x => x.receiveShadow);
+  return m;
+}
 function makeHut(x, z, big = false, name = '') {
   const s = big ? 1.9 : 1.4;
   const grp = new THREE.Group();
@@ -833,23 +914,30 @@ function makeHut(x, z, big = false, name = '') {
   grp.add(walls, roof, door, win);
   // a timber frame in the wall: posts, and a plate along the top. They belong to the wall, so they fall with it.
   const timberMat = mat(TIMBER, { roughness: 0.85 });
+  const timber = [];   // the small parts are joined into a few meshes, so each hut costs the graphics chip fewer draws
   for (let k = 0; k < 10; k++) {
     const a = (k + 0.5) / 10 * Math.PI * 2; if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.45) continue;   // leave the doorway clear
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.32 * s, 3.6 * s, 0.22 * s), timberMat);
-    post.position.set(Math.sin(a) * 3.08 * s, 0, Math.cos(a) * 3.08 * s); post.rotation.y = a; walls.add(post);
+    post.position.set(Math.sin(a) * 3.08 * s, 0, Math.cos(a) * 3.08 * s); post.rotation.y = a; timber.push(post);
   }
-  const plate = new THREE.Mesh(new THREE.TorusGeometry(3.04 * s, 0.17 * s, 5, 32), timberMat); plate.rotation.x = Math.PI / 2; plate.position.y = 1.62 * s; walls.add(plate);
+  const plate = new THREE.Mesh(new THREE.TorusGeometry(3.04 * s, 0.17 * s, 5, 32), timberMat); plate.rotation.x = Math.PI / 2; plate.position.y = 1.62 * s; timber.push(plate); walls.add(mergeMeshes(timber));
   const lintel = new THREE.Mesh(new THREE.BoxGeometry(1.7 * s, 0.26 * s, 0.4 * s), timberMat); lintel.position.set(0, 1.98 * s, 3.1 * s); grp.add(lintel);
+  const shutters = [];
   for (const sd of [-1, 1]) {   // shutters on the window
     const sh = new THREE.Mesh(new THREE.BoxGeometry(0.42 * s, 0.78 * s, 0.08), HUT_TEX.planks ? mat(0xd0c0a8, { map: HUT_TEX.planks }) : mat(0x6d4a32));
     sh.position.set(win.position.x + Math.cos(Math.PI / 4) * sd * 0.62 * s, win.position.y, win.position.z - Math.sin(Math.PI / 4) * sd * 0.62 * s);
-    sh.rotation.y = Math.PI / 4 + sd * 0.35; grp.add(sh);
+    sh.rotation.y = Math.PI / 4 + sd * 0.35; shutters.push(sh);
   }
+  grp.add(mergeMeshes(shutters));
   const band = new THREE.Mesh(new THREE.CylinderGeometry(3.25 * s, 3.35 * s, 0.6 * s, 24), HUT_TEX.stone ? mat(0xffffff, { map: HUT_TEX.stone, roughness: 0.95 }) : mat(0x8f6a50)); band.position.y = 0.3 * s; band.receiveShadow = true; grp.add(band);
-  for (const k of [0.32, 0.62]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(4.2 * s * (1 - k) + 0.1, 0.14 * s, 6, 28), mat(0x9c7a3e, { roughness: 1 })); ring.rotation.x = Math.PI / 2; ring.position.y = -1.8 * s + 3.6 * s * k; ring.scale.z = 0.6; roof.add(ring); }
+  const rings = [];
+  for (const k of [0.32, 0.62]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(4.2 * s * (1 - k) + 0.1, 0.14 * s, 6, 28), mat(0x9c7a3e, { roughness: 1 })); ring.rotation.x = Math.PI / 2; ring.position.y = -1.8 * s + 3.6 * s * k; ring.scale.z = 0.6; rings.push(ring); }
+  roof.add(mergeMeshes(rings));
   const knob = new THREE.Mesh(new THREE.SphereGeometry(0.35 * s, 10, 8), mat(0x8a6a3a)); knob.position.y = 1.85 * s; roof.add(knob);
   const frame = new THREE.Mesh(new THREE.TorusGeometry(0.62 * s, 0.1 * s, 6, 14, Math.PI), mat(0x6d4a32)); frame.position.set(0, 1.85 * s, 3.12 * s); grp.add(frame);
-  if (Math.random() < 0.6) for (let k = 0; k < 2; k++) { const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.3, 0.7, 10), mat(0xb5734e)); pot.position.set((k ? 1.6 : 2.3) * s, 0.35, 2.4 * s); pot.castShadow = true; grp.add(pot); }
+  const pots = [];
+  if (Math.random() < 0.6) for (let k = 0; k < 2; k++) { const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.3, 0.7, 10), mat(0xb5734e)); pot.position.set((k ? 1.6 : 2.3) * s, 0.35, 2.4 * s); pot.castShadow = true; pots.push(pot); }
+  if (pots.length) grp.add(mergeMeshes(pots));
   const y = height(x, z);
   grp.position.set(x, y - 0.2, z);
   grp.rotation.y = Math.atan2(VC.x - x, VC.z - z);
@@ -929,7 +1017,7 @@ function vnoise3(x, y, z) {
            L(L(h(xi, yi, zi + 1), h(xi + 1, yi, zi + 1), u), L(h(xi, yi + 1, zi + 1), h(xi + 1, yi + 1, zi + 1), u), v), w);
 }
 function crownGeo() {
-  const g = new THREE.IcosahedronGeometry(1, GFX.leafy ? 3 : 2);
+  const g = new THREE.IcosahedronGeometry(1, GFX.leafy ? 3 : GFX.models === 'basic' ? 1 : 2);
   if (!GFX.leafy) return g;
   const pa = g.attributes.position, cols = new Float32Array(pa.count * 3), p = new THREE.Vector3();
   for (let i = 0; i < pa.count; i++) {
@@ -957,12 +1045,17 @@ function pineGeo() {
   g.setAttribute('color', new THREE.BufferAttribute(cols, 3)); g.computeVertexNormals();
   return g;
 }
+const FLORA = {};
+function applyFlora() {
+  if (FLORA.grass) FLORA.grass.count = Math.round(FLORA.grass.userData.all * GFX.flora);
+  if (FLORA.flowers) FLORA.flowers.count = Math.round(FLORA.flowers.userData.all * Math.max(0.6, GFX.flora));
+}
 function buildFlora() {
   const N = 170;
   const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.4, 0.75, 1, 8), mat(0x6f5238), N);
   const crownMat = windify(mat(0xffffff, { roughness: 0.9, envMapIntensity: 0.55, vertexColors: GFX.leafy }), { amp: 0.035, base: 1.0 });
   const crown = new THREE.InstancedMesh(crownGeo(), crownMat, N * 3);
-  fruitMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.42, 10, 8), mat(0xe2843a, { roughness: 0.5 }), N * 5);
+  fruitMesh = new THREE.InstancedMesh(GFX.models === 'basic' ? new THREE.IcosahedronGeometry(0.42, 1) : new THREE.SphereGeometry(0.42, 10, 8), mat(0xe2843a, { roughness: 0.5 }), N * 5);
   trunk.castShadow = crown.castShadow = true; crown.receiveShadow = true; fruitMesh.castShadow = true;
   const greens = [0x5f7f43, 0x6e8c48, 0x56733f, 0x7d9550, 0x8a8f45, 0x6a8a3f];
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), pV = new THREE.Vector3(), col = new THREE.Color();
@@ -1037,8 +1130,8 @@ function buildFlora() {
 
   // grass tufts and wildflowers
   const okGround = (x, z) => hyp(x - VC.x, z - VC.z) > 19 && Math.abs(x - riverX(z)) > 9 && !FIELDS.some(f => inField(f, x, z, 1)) && pathDist(x, z) > 2.5 && !houses.some(h => hyp(x - h.x, z - h.z) < h.r + 1.2) && height(x, z) < 60;
-  const GN = TEST ? 2500 : Math.round(15000 * GFX.flora);
-  const grass = new THREE.InstancedMesh(bladeGeometry(0.5, 1.15, 0x4f6a33, 0xb8c873), windify(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 1, envMapIntensity: 0.3 }), { amp: 0.11, base: 0 }), GN);
+  const GN = TEST ? 2500 : 15000;   // all are placed; how many are drawn follows the grass option, so it can change while playing
+  const grass = new THREE.InstancedMesh(bladeGeometry(0.5, 1.15, 0x4f6a33, 0xb8c873), windify(new StdMat({ vertexColors: true, side: THREE.DoubleSide, roughness: 1, envMapIntensity: 0.3 }), { amp: 0.11, base: 0 }), GN);
   grass.receiveShadow = true;
   let gn = 0; tries = 0;
   const e = new THREE.Euler();
@@ -1051,8 +1144,8 @@ function buildFlora() {
     grass.setMatrixAt(gn, m); grass.setColorAt(gn, col.setHSL(0.24 + rand(-0.04, 0.03), 0.35 + rand(0, 0.2), 0.75 + rand(0, 0.25)));
     gn++;
   }
-  grass.userData.season = 'grass'; grass.count = gn; scene.add(grass); GROUND_MESHES.push(grass);
-  const FN = Math.round(1100 * Math.max(0.6, GFX.flora));
+  grass.userData.season = 'grass'; grass.userData.all = gn; FLORA.grass = grass; scene.add(grass); GROUND_MESHES.push(grass);
+  const FN = 1100;
   const flowers = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.34, 0), windify(mat(0xffffff, { roughness: 0.8, envMapIntensity: 0.25 }), { amp: 0.12, base: 1.0 }), FN);
   const petals = [0xe6dfcc, 0xe8c24e, 0xa98bc9, 0xdc919b, 0xe2a24a];
   let fn = 0; tries = 0;
@@ -1067,7 +1160,7 @@ function buildFlora() {
     flowers.setMatrixAt(fn, m); flowers.setColorAt(fn, col.setHex(pick(petals)));
     fn++;
   }
-  flowers.userData.season = 'grass'; flowers.count = fn; scene.add(flowers); GROUND_MESHES.push(flowers);
+  flowers.userData.season = 'grass'; flowers.userData.all = fn; FLORA.flowers = flowers; applyFlora(); scene.add(flowers); GROUND_MESHES.push(flowers);
 }
 function setTreeFruit(t, on) {
   t.fruit = on;
@@ -1095,7 +1188,7 @@ buildTerrain(); buildFields(); buildFlora();
    PARTICLES (dust, debris, splash)
    ========================================================= */
 const P_N = 720;
-const pMesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), mat(0xffffff, { roughness: 1 }), P_N);
+const pMesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, GFX.models === 'basic' ? 0 : 1), mat(0xffffff, { roughness: 1 }), P_N);
 pMesh.frustumCulled = false;
 const parts = [];
 const pCol = new THREE.Color();
@@ -1724,7 +1817,7 @@ function makeGiant(kind) {
   const spec = giantSpec(kind);
   const G = buildGiant(spec);
   const B = G.B, S = spec.skel, col = spec.colors;
-  const skinMat = detailMaterial(new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.68, sheen: 0.25, sheenColor: new THREE.Color(0xb57a5a), sheenRoughness: 0.8, envMapIntensity: 0.7 }));
+  const skinMat = detailMaterial(new PhysMat({ vertexColors: true, roughness: 0.68, sheen: 0.25, sheenColor: new THREE.Color(0xb57a5a), sheenRoughness: 0.8, envMapIntensity: 0.7 }));
   const body = new THREE.SkinnedMesh(G.geo, skinMat);
   body.castShadow = true; body.receiveShadow = true; body.frustumCulled = false;
   body.add(B.pelvis);
@@ -1744,12 +1837,12 @@ function makeGiant(kind) {
     for (let i = 0; i < 80; i++) { const d = G.field(p.x, p.y, p.z); if (d < 0.005) break; p.addScaledVector(dir, Math.max(d, 0.01)); }
     return p.applyMatrix4(headInv);
   };
-  const m = (hex, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: hex, roughness: 0.55 }, o));
+  const m = (hex, o = {}) => new StdMat(Object.assign({ color: hex, roughness: 0.55 }, o));
   const sph = new THREE.SphereGeometry(1, 24, 16);
   const lids = [], irisMats = [];
   const irisMap = irisTexture(col.iris);
   const whiteMat = m(0xe9e1d6, { roughness: 0.35 });
-  const corneaMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.02, metalness: 0, transparent: true, opacity: 0.12, envMapIntensity: 1.6, depthWrite: false });
+  const corneaMat = new StdMat({ color: 0xffffff, roughness: 0.02, metalness: 0, transparent: true, opacity: 0.12, envMapIntensity: 1.6, depthWrite: false });
   for (const s of [-1, 1]) {
     const p = surf(s * spec.eyeX, spec.eyeY);
     const eye = new THREE.Group(); eye.position.copy(p); eye.position.z -= 0.14; eye.rotation.y = s * 0.24; B.head.add(eye);
@@ -1795,7 +1888,7 @@ function makeGiant(kind) {
       cc[i * 3] = tmp.r; cc[i * 3 + 1] = tmp.g; cc[i * 3 + 2] = tmp.b;
     }
     g.setAttribute('color', new THREE.BufferAttribute(cc, 3)); g.computeVertexNormals();
-    cape = new THREE.Mesh(g, detailMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.85 }), 1));
+    cape = new THREE.Mesh(g, detailMaterial(new StdMat({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.85 }), 1));
     cape.position.set(0, S.shY + 0.6, -0.2); cape.castShadow = true; B.torso.add(cape);
     const clasp = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.3, 8, 18), m(col.gold, { metalness: 0.7, roughness: 0.3 }));
     clasp.position.set(4.6, S.shY - 0.6, 3.4); B.torso.add(clasp);
@@ -2192,7 +2285,7 @@ function makeVillagerMesh(role) {
   const look = ROLE_LOOK[role], child = role === 'child', wear = VILLAGER_WEAR[role] || VILLAGER_WEAR.keeper;
   const g = new THREE.Group();
   const body = new THREE.Group(); g.add(body);
-  const vmat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0 });
+  const vmat = new StdMat({ vertexColors: true, roughness: 0.86, metalness: 0 });
   const skinHex = pick(skinTones), skinC = new THREE.Color(skinHex);
   const shade = (c, k) => new THREE.Color(c).multiplyScalar(k).getHex();
   const mixC = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t).getHex();
@@ -2272,7 +2365,7 @@ function makeVillagerMesh(role) {
   if (role === 'visionary') { P(S.box, 0xdcdcdc, 0.12 * kx, 2.12 * ky, 0.235 * kx, 0.08, 0.08, 0.02); }
   if (astro) { P(S.ring, 0xd9783a, 0, 1.3 * ky, 0, 0.3, 0.24, 0.8, Math.PI / 2); P(S.ring, 0xd9783a, 0, 2.15 * ky, 0, 0.31, 0.24, 0.8, Math.PI / 2); P(S.box, 0x2f6f74, 0, 1.95 * ky, 0.23 * kx, 0.16, 0.12, 0.03); P(S.rbox, 0xd9d9d9, 0, 1.95 * ky, -0.3 * kx, 0.36, 0.45, 0.22); }
   const bodyMesh = new THREE.Mesh(bakeParts(parts), vmat); bodyMesh.castShadow = true; body.add(bodyMesh);
-  if (astro) { const helm = new THREE.Mesh(new THREE.SphereGeometry(hu * 0.72, 16, 12), new THREE.MeshStandardMaterial({ color: 0xbfe6ff, transparent: true, opacity: 0.3, roughness: 0.05, metalness: 0.2 })); helm.position.y = hc - hu * 0.05; body.add(helm); }
+  if (astro) { const helm = new THREE.Mesh(new THREE.SphereGeometry(hu * 0.72, 16, 12), new StdMat({ color: 0xbfe6ff, transparent: true, opacity: 0.3, roughness: 0.05, metalness: 0.2 })); helm.position.y = hc - hu * 0.05; body.add(helm); }
   // ---- legs (they swing when walking). Under a robe or a dress only the shins and shoes show, so they hang from the knee ----
   const legs = [];
   const footHex = wear.feet === 'boot' ? leather : shade(leather, 1.15);
@@ -3225,7 +3318,7 @@ function killVillager(v, how = 'sky') {
   v.dead = true; fallen.push(v); smiteCount++; if (revoltStage >= 3) smiteRevolt++;
   if (v.inHouse) v.inHouse.occupants.delete(v);
   for (let i = bubbles.length - 1; i >= 0; i--) if (bubbles[i].v === v) { bubbles[i].el.remove(); bubbles.splice(i, 1); }
-  if (how === 'sky') { const char = new THREE.MeshStandardMaterial({ color: 0x1b1718, roughness: 1, emissive: new THREE.Color(0xff5a1a), emissiveIntensity: 0.4 }); v.mesh.g.traverse(o => { if (o.isMesh) o.material = char; }); }
+  if (how === 'sky') { const char = new StdMat({ color: 0x1b1718, roughness: 1, emissive: new THREE.Color(0xff5a1a), emissiveIntensity: 0.4 }); v.mesh.g.traverse(o => { if (o.isMesh) o.material = char; }); }
   else v.mesh.g.visible = false;
   if (v.mesh.torch) v.mesh.torch.visible = false;
   if (v.riding) { v.riding = false; if (giant.held === v) giant.held = null; }
@@ -3668,7 +3761,7 @@ function makeTablet() {
   x.fillStyle = '#3d2b52'; x.fillRect(96, 150, 64, 7); x.fillRect(96, 166, 64, 7);
   NAME_PARTS.forEach((id, i) => draw(SCRIPT_GLYPH[id], 14 + i * 78, 200, 72));
   const stone = mat(0x9a948a);
-  const face = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, emissive: new THREE.Color(0xd9a441), emissiveIntensity: 0.06, emissiveMap: tex });
+  const face = new StdMat({ map: tex, roughness: 0.9, emissive: new THREE.Color(0xd9a441), emissiveIntensity: 0.06, emissiveMap: tex });
   const m = new THREE.Mesh(new THREE.BoxGeometry(7, 9, 1.4), [stone, stone, stone, stone, face, stone]);
   m.position.set(TABLET.x, height(TABLET.x, TABLET.z) + 4.4, TABLET.z);
   m.rotation.y = Math.atan2(VC.x - TABLET.x, VC.z - TABLET.z);
@@ -4173,7 +4266,7 @@ function refreshGround(cx, cz, R, silent) {
   const g = TERRAIN.geometry, p = g.attributes.position, col = g.attributes.color, nor = g.attributes.normal;
   const cMud = new THREE.Color(0x7d6a4c), cBank = new THREE.Color(0x9a8a5e), cHeap = new THREE.Color(0xa88b62), tmp = new THREE.Color();
   // the terrain is a regular grid, so only touch the rows and columns under the edit
-  const SEG = 240, SIZE = 720, step = SIZE / SEG;
+  const SEG = GFX.terrainSeg, SIZE = 720, step = SIZE / SEG;
   const c0 = Math.max(0, Math.floor((cx - R + SIZE / 2) / step)), c1 = Math.min(SEG, Math.ceil((cx + R + SIZE / 2) / step));
   const r0 = Math.max(0, Math.floor((cz - R + SIZE / 2) / step)), r1 = Math.min(SEG, Math.ceil((cz + R + SIZE / 2) / step));
   for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
@@ -5098,36 +5191,92 @@ $('#t-notebook').addEventListener('click', () => toggleNotebook());
 $('#btn-notebook').addEventListener('click', () => toggleNotebook());
 $('#nb-close').addEventListener('click', () => toggleNotebook());
 
-// ---- graphics quality: Low suits phones and older laptops, High suits a gaming PC ----
-const GFX_NAME = { low: 'Low', medium: 'Medium', high: 'High' };
-function gfxSave(level) { try { localStorage.setItem(GFX_KEY, level); return localStorage.getItem(GFX_KEY) === level; } catch (e) { return false; } }
-function gfxTitleUI() {
-  for (const b of document.querySelectorAll('[data-gfx]')) b.setAttribute('aria-pressed', String(b.dataset.gfx === GFX.level));
-  $('#gfx-note').textContent = (GFX.auto ? 'Picked for this device. ' : '') + (GFX.level === 'low' ? 'Low keeps phones smooth.' : GFX.level === 'medium' ? 'Medium balances detail and speed.' : 'High has the most detail, for a strong computer.');
+// ---- graphics: four presets, and single options on top of them in the Graphics panel ----
+const GFX_NAME = { lowest: 'Lowest', low: 'Low', medium: 'Medium', high: 'High' };
+const GFX_NOTE = { lowest: 'Lowest is for Chromebooks and older laptops.', low: 'Low keeps phones smooth.', medium: 'Medium balances detail and speed.', high: 'High has the most detail, for a strong computer.' };
+const GFX_UI = [
+  { key: 'pr', label: 'Sharpness', hint: 'Softer is faster', choices: [[0.6, 'Soft'], [0.85, 'Medium'], [1.25, 'Sharp'], [1.5, 'Sharpest']] },
+  { key: 'fps', label: 'Frame rate', hint: 'Steady saves a weak computer', choices: [[30, 'Steady 30'], [60, 'Smooth 60']] },
+  { key: 'shadows', label: 'Shadows', choices: [[false, 'Off'], [true, 'On']] },
+  { key: 'post', label: 'Screen effects', hint: 'Glow and soft focus', choices: [['off', 'Off'], ['lite', 'Light'], ['full', 'Full']] },
+  { key: 'flora', label: 'Grass and flowers', choices: [[0.15, 'Few'], [0.45, 'Some'], [0.75, 'Many'], [1, 'Lots']] },
+  { key: 'light', label: 'Lighting', hint: 'Applies after a restart', reload: true, choices: [['simple', 'Simple'], ['full', 'Full']] },
+  { key: 'models', label: 'Models and trees', hint: 'Applies after a restart', reload: true, choices: [['basic', 'Basic'], ['simple', 'Simple'], ['detailed', 'Detailed'], ['finest', 'Finest']] },
+  { key: 'showFps', label: 'Show frame rate', choices: [[false, 'Off'], [true, 'On']] },
+];
+// options that rebuild the world stay as they were loaded until the next load
+const GFX_FROZEN = ['light', 'models', 'giantCell', 'detail', 'leafy', 'terrainSeg'];
+const gfxWant = { level: GFX.level, opts: Object.assign({}, GFX.opts) };
+function gfxSave() {
+  try { localStorage.setItem(GFX_KEY, gfxWant.level); localStorage.setItem(GFX_OPTS_KEY, JSON.stringify(gfxWant.opts)); return localStorage.getItem(GFX_KEY) === gfxWant.level; } catch (e) { return false; }
 }
-for (const b of document.querySelectorAll('[data-gfx]')) b.addEventListener('click', () => {
-  if (b.dataset.gfx === GFX.level) return;
-  // the title screen holds nothing unsaved, so a fresh load is the cleanest switch; where the choice can't be saved, switch what can change now
-  if (gfxSave(b.dataset.gfx)) { try { location.reload(); return; } catch (e) {} }
-  gfxApplyNow(b.dataset.gfx); gfxTitleUI();
-});
-gfxTitleUI();
-$('#btn-gfx').textContent = 'Graphics: ' + GFX_NAME[GFX.level];
-$('#btn-gfx').addEventListener('click', () => {
-  const order = ['low', 'medium', 'high'], next = order[(order.indexOf(GFX.level) + 1) % 3];
-  gfxSave(next); gfxApplyNow(next);
-  toast(`<span>Graphics set to ${GFX_NAME[next]}. Trees, grass and the giant's fine detail change the next time the game loads.</span>`);
-});
-function gfxApplyNow(next) {
-  Object.assign(GFX, GFX_LEVELS[next], { level: next, auto: false });
-  // what can change straight away: sharpness, shadows and the screen effects
-  DPR = Math.min(window.devicePixelRatio || 1, GFX.pr); renderScale = DPR; resize();
-  renderer.shadowMap.enabled = GFX.shadows; if (GFX.shadows) sun.shadow.mapSize.set(GFX.shadowSize, GFX.shadowSize);
-  if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
-  scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; });
+function gfxCustom() { return Object.keys(gfxWant.opts).some(k => k !== 'showFps' && gfxWant.opts[k] !== GFX_LEVELS[gfxWant.level][k]); }
+function gfxLabel() { return GFX_NAME[gfxWant.level] + (gfxCustom() ? ', custom' : ''); }
+function gfxNeedsRestart() { const w = gfxCompose(gfxWant.level, gfxWant.opts); return GFX_FROZEN.some(k => w[k] !== GFX[k]); }
+function gfxApplyLive() {
+  const w = gfxCompose(gfxWant.level, gfxWant.opts), was = Object.assign({}, GFX);
+  for (const k in w) if (!GFX_FROZEN.includes(k)) GFX[k] = w[k];
+  GFX.level = gfxWant.level; GFX.opts = Object.assign({}, gfxWant.opts); GFX.auto = false;
+  if (LITE_LIGHT) GFX.skyOct = Math.min(GFX.skyOct, 3);
+  // sharpness, frame rate, shadows, screen effects, grass: all change straight away
+  DPR = Math.min(window.devicePixelRatio || 1, GFX.pr); renderScale = DPR; slowRuns = 0; resize();
+  if (was.shadows !== GFX.shadows || was.shadowSize !== GFX.shadowSize) {
+    renderer.shadowMap.enabled = GFX.shadows; if (GFX.shadows) sun.shadow.mapSize.set(GFX.shadowSize, GFX.shadowSize);
+    if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+    scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; });
+  }
   postMat.defines = GFX.post === 'lite' ? { LITE: 1 } : {}; postMat.needsUpdate = true;
-  $('#btn-gfx').textContent = 'Graphics: ' + GFX_NAME[next];
+  renderer.toneMapping = GFX.post === 'off' ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
+  if (was.msaa !== GFX.msaa && isGL2) { postRT.samples = GFX.msaa; postRT.dispose(); }
+  if (skyMat.defines.OCT !== GFX.skyOct) { skyMat.defines.OCT = GFX.skyOct; skyMat.needsUpdate = true; }
+  applyFlora();
+  $('#fps-meter').hidden = !GFX.opts.showFps;
 }
+function gfxRender() {
+  for (const b of document.querySelectorAll('[data-gfx]')) b.setAttribute('aria-pressed', String(b.dataset.gfx === gfxWant.level && !gfxCustom()));
+  $('#gfx-note').textContent = (GFX.auto ? 'Picked for this device. ' : '') + (gfxCustom() ? GFX_NAME[gfxWant.level] + ' with your own changes.' : GFX_NOTE[gfxWant.level]);
+  $('#btn-gfx').textContent = 'Graphics: ' + gfxLabel();
+  const w = Object.assign(gfxCompose(gfxWant.level, gfxWant.opts), { showFps: !!gfxWant.opts.showFps });
+  const box = $('#gfx-opts'); box.innerHTML = '';
+  const row = (label, hint, buttons) => { const r = document.createElement('div'); r.className = 'gfx-opt'; r.innerHTML = `<span class="lbl">${label}${hint ? `<small>${hint}</small>` : ''}</span><div></div>`; for (const b of buttons) r.lastElementChild.appendChild(b); box.appendChild(r); };
+  const btn = (text, on, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.setAttribute('aria-pressed', String(on)); b.addEventListener('click', f); return b; };
+  row('Preset', gfxCustom() ? 'You have changed some options' : '', Object.keys(GFX_NAME).map(l => btn(GFX_NAME[l], l === gfxWant.level && !gfxCustom(), () => gfxPick(l, null))));
+  for (const o of GFX_UI) row(o.label, o.hint, o.choices.map(([v, t]) => btn(t, w[o.key] === v, () => gfxPick(gfxWant.level, o.key, v))));
+  $('#gfx-restart').hidden = !(started && gfxNeedsRestart());
+}
+function gfxPick(level, key, value) {
+  if (key) gfxWant.opts[key] = value;
+  else { gfxWant.level = level; gfxWant.opts = gfxWant.opts.showFps ? { showFps: true } : {}; }
+  const saved = gfxSave();
+  // the title screen holds nothing unsaved, so options that rebuild the world reload at once there
+  if (!started && saved && gfxNeedsRestart()) { try { location.reload(); return; } catch (e) {} }
+  gfxApplyLive(); gfxRender();
+}
+let gfxWasPaused = false;
+function gfxOpen() {
+  gfxWasPaused = paused; if (started) { paused = true; for (const k in keys) keys[k] = false; }
+  gfxRender(); $('#gfx-panel').hidden = false; $('#gfx-close').focus();
+}
+function gfxClose() { $('#gfx-panel').hidden = true; if (started) paused = gfxWasPaused; canvas.focus(); }
+for (const b of document.querySelectorAll('[data-gfx]')) b.addEventListener('click', () => gfxPick(b.dataset.gfx, null));
+for (const b of document.querySelectorAll('[data-gfx-open]')) b.addEventListener('click', gfxOpen);
+$('#btn-gfx').addEventListener('click', gfxOpen);
+$('#gfx-close').addEventListener('click', gfxClose);
+$('#gfx-panel').addEventListener('click', e => { if (e.target === e.currentTarget) gfxClose(); });
+$('#gfx-panel').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); gfxClose(); } });
+$('#gfx-restart').addEventListener('click', () => { if (started && !ended) saveGame(true); try { location.reload(); } catch (e) {} });
+// the frame-rate readout, in the corner and in the panel
+let fpsAcc = 0, fpsCount = 0;
+function fpsShow(rawDt) {
+  fpsAcc += rawDt; fpsCount++;
+  if (fpsAcc < 0.5) return;
+  const f = Math.round(fpsCount / fpsAcc); fpsAcc = 0; fpsCount = 0;
+  if (GFX.opts.showFps) $('#fps-meter').textContent = f + ' fps';
+  if (!$('#gfx-panel').hidden) $('#gfx-fps-line').textContent = `Running at about ${f} frames a second${GFX.fps < 60 ? ', capped at 30' : ''}.`;
+}
+renderer.toneMapping = GFX.post === 'off' ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
+$('#fps-meter').hidden = !GFX.opts.showFps;
+gfxRender();
 $('#btn-music').addEventListener('click', () => {
   musicOn = !musicOn; initAudio(); initMusic();
   $('#btn-music').setAttribute('aria-pressed', String(musicOn));
@@ -5316,7 +5465,7 @@ function buildingMesh(id) {
 }
 function lanternPosts() {
   const g = new THREE.Group(), wood = mat(0x5e4430);
-  const glow = new THREE.MeshStandardMaterial({ color: 0xffe2a8, emissive: new THREE.Color(0xffb84d), emissiveIntensity: 0 });
+  const glow = new StdMat({ color: 0xffe2a8, emissive: new THREE.Color(0xffb84d), emissiveIntensity: 0 });
   lanternMats.push(glow);
   for (const h of houses) {
     const mx = (h.door.x + VC.x) / 2 + (h.door.z - VC.z) * 0.06, mz = (h.door.z + VC.z) / 2 - (h.door.x - VC.x) * 0.06;
@@ -5448,7 +5597,7 @@ const FAC = {};
 function facadeMat(style, w, h) {
   if (!FAC[style]) FAC[style] = facadeTex(style);
   const [map, em] = FAC[style];
-  const m = new THREE.MeshStandardMaterial({ map: map.clone(), emissiveMap: em.clone(), emissive: new THREE.Color(0xffffff), emissiveIntensity: 0, roughness: style === 'glass' ? 0.25 : 0.85, metalness: style === 'glass' ? 0.35 : 0 });
+  const m = new StdMat({ map: map.clone(), emissiveMap: em.clone(), emissive: new THREE.Color(0xffffff), emissiveIntensity: 0, roughness: style === 'glass' ? 0.25 : 0.85, metalness: style === 'glass' ? 0.35 : 0 });
   m.map.needsUpdate = m.emissiveMap.needsUpdate = true;
   m.map.repeat.set(Math.max(1, Math.round(w / 8)), Math.max(1, Math.round(h / 8))); m.emissiveMap.repeat.copy(m.map.repeat);
   eraMats.push(m); return m;
@@ -5472,7 +5621,7 @@ function decoTower(g, base, tiers, style, spire) {   // stacked setbacks, like t
   return y;
 }
 function futureTower(g, r, h, twist) {
-  const glass = facadeMat('glass', r * 4, h), ring = new THREE.MeshStandardMaterial({ color: 0x9fe8ff, emissive: new THREE.Color(0x4fd8ff), emissiveIntensity: 1.2, roughness: 0.3 });
+  const glass = facadeMat('glass', r * 4, h), ring = new StdMat({ color: 0x9fe8ff, emissive: new THREE.Color(0x4fd8ff), emissiveIntensity: 1.2, roughness: 0.3 });
   eraMats.push(ring); ring.userData.neon = true;
   if (twist) { const n = Math.round(h / 6); for (let k = 0; k < n; k++) eraPart(g, new THREE.BoxGeometry(r * 1.6, 6, r * 1.6), glass, 0, k * 6 + 3, 0, k * 0.12); }
   else eraPart(g, new THREE.CylinderGeometry(r * 0.8, r, h, 20), glass, 0, h / 2, 0);
@@ -5545,7 +5694,7 @@ function buildRoads() {
     }
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
-  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2 })); m.receiveShadow = true; scene.add(m); return m;
+  const m = new THREE.Mesh(g, new StdMat({ vertexColors: true, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2 })); m.receiveShadow = true; scene.add(m); return m;
 }
 function buildPlaza(era) {
   const y = height(VC.x, VC.z);
@@ -5555,7 +5704,7 @@ function buildPlaza(era) {
     eraPart(g, new THREE.CylinderGeometry(0.5, 0.7, 3, 10), mat(0xb8b0a0), 0, 2, 0); eraPart(g, new THREE.SphereGeometry(0.9, 12, 8), mat(0x6fb7c0, { roughness: 0.1 }), 0, 3.6, 0);
     g.position.set(VC.x, y, VC.z); scene.add(g); plazaBits.fountain = g;
     const ct = new THREE.Group(), at = siteAt(130, 60); eraPart(ct, new THREE.BoxGeometry(5, 22, 5), mat(0xc9c0ad), 0, 11, 0); eraPart(ct, new THREE.ConeGeometry(4, 7, 4), mat(0x5a6a6a), 0, 25.5, 0, Math.PI / 4);
-    const face = new THREE.MeshStandardMaterial({ color: 0xf1ead9, emissive: new THREE.Color(0xffe6b0), emissiveIntensity: 0 }); eraMats.push(face);
+    const face = new StdMat({ color: 0xf1ead9, emissive: new THREE.Color(0xffe6b0), emissiveIntensity: 0 }); eraMats.push(face);
     for (const r of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) { const c = new THREE.Mesh(new THREE.CircleGeometry(1.7, 20), face); c.position.set(Math.sin(r) * 2.55, 18.5, Math.cos(r) * 2.55); c.rotation.y = r; ct.add(c); }
     ct.position.set(at.x, height(at.x, at.z) - 0.2, at.z); scene.add(ct); plazaBits.clock = ct;
   }
@@ -6307,14 +6456,18 @@ function resize() {
   postRT.setSize(Math.floor(w * renderScale), Math.floor(h * renderScale)); postMat.uniforms.res.value.set(Math.floor(w * renderScale), Math.floor(h * renderScale));
 }
 // keep it smooth on slower machines: lower the render resolution when frames drop
-let fpsN = 0, fpsT = 0;
+let fpsN = 0, fpsT = 0, slowRuns = 0;
 function adaptQuality(dt) {
   if (TEST) return;
   fpsN++; fpsT += dt;
   if (fpsT < 2) return;
   const fps = fpsN / fpsT; fpsN = 0; fpsT = 0;
-  if (fps < 42 && renderScale > GFX.prMin) { renderScale = Math.max(GFX.prMin, renderScale - 0.15); resize(); }
-  else if (fps > 57 && renderScale < DPR - 0.05) { renderScale = Math.min(DPR, renderScale + 0.1); resize(); }
+  const goal = Math.min(60, GFX.fps);
+  if (fps < goal * 0.7 && renderScale > GFX.prMin) { renderScale = Math.max(GFX.prMin, renderScale - 0.15); resize(); }
+  else if (fps > goal * 0.95 && renderScale < DPR - 0.05) { renderScale = Math.min(DPR, renderScale + 0.1); resize(); }
+  // still slow at the smallest size: suggest a lighter preset once
+  slowRuns = (fps < goal * 0.6 && renderScale <= GFX.prMin + 0.01) ? slowRuns + 1 : 0;
+  if (slowRuns >= 4 && !said.has('gfxSlow') && started && GFX.level !== 'lowest') { said.add('gfxSlow'); toast('<span>The game is running slowly on this computer. Open Graphics and pick Lowest for a smoother game.</span>'); toastT = 8; }
 }
 window.addEventListener('resize', resize); resize();
 
@@ -6326,7 +6479,7 @@ smGeo.setAttribute('position', new THREE.BufferAttribute(smPos, 3)); smGeo.setAt
 const smMat = new THREE.ShaderMaterial({
   uniforms: { col: { value: new THREE.Color(0.9, 0.9, 0.88) }, scale: { value: 600 } }, transparent: true, depthWrite: false,
   vertexShader: 'attribute float aSize; attribute float aAlpha; varying float vA; uniform float scale; void main(){ vA = aAlpha; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = aSize * scale / max(-mv.z, 1.0); gl_Position = projectionMatrix * mv; }',
-  fragmentShader: 'uniform vec3 col; varying float vA; void main(){ float d = length(gl_PointCoord - 0.5); float a = (1.0 - smoothstep(0.15, 0.5, d)) * vA; if (a < 0.01) discard; gl_FragColor = vec4(col, a); }',
+  fragmentShader: 'uniform vec3 col; varying float vA; void main(){ float d = length(gl_PointCoord - 0.5); float a = (1.0 - smoothstep(0.15, 0.5, d)) * vA; if (a < 0.01) discard; gl_FragColor = vec4(col, a);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}',
 });
 const smoke = new THREE.Points(smGeo, smMat); smoke.frustumCulled = false; scene.add(smoke);
 let smNext = 0;
@@ -6369,7 +6522,9 @@ function updateAmbient(dt, now) {
 }
 let last = performance.now();
 function frame(now) {
-  const rawDt = (now - last) / 1000; const dt = Math.min(0.05, rawDt); last = now;
+  // a frame cap: a steady 30 is smoother than a shaky 40 on a weak computer, and it leaves the chip time to cool
+  if (GFX.fps < 60 && now - last < 1000 / GFX.fps - 4) { requestAnimationFrame(frame); return; }
+  const rawDt = (now - last) / 1000; const dt = Math.min(GFX.fps < 60 ? 0.07 : 0.05, rawDt); last = now;
   if (!document.hidden) adaptQuality(Math.min(rawDt, 0.5));
   if (started && !paused) {
     updateGiant(dt);
@@ -6387,10 +6542,18 @@ function frame(now) {
   rim.position.set(fx - sd.x * 200 + 60, 140, fz - sd.z * 200 - 60); rim.target = sun.target;
   updateAmbient(paused ? 0 : dt, now);
   updateBubbles(paused ? 0 : dt);
-  renderer.setRenderTarget(postRT);
-  renderer.render(scene, camera);
-  renderer.setRenderTarget(null);
-  renderer.render(postScene, postCam);
+  if (GFX.post === 'off') {
+    // straight to the screen: no second pass, the renderer does the film tone itself
+    renderer.toneMappingExposure = postMat.uniforms.exposure.value;
+    renderer.setRenderTarget(null);
+    renderer.render(scene, camera);
+  } else {
+    renderer.setRenderTarget(postRT);
+    renderer.render(scene, camera);
+    renderer.setRenderTarget(null);
+    renderer.render(postScene, postCam);
+  }
+  fpsShow(rawDt);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
